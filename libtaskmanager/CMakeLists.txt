@@ -25,6 +25,8 @@ target_link_libraries(taskmanagerplugin
         Plasma::Activities
         Plasma::ActivitiesStats
         KF6::ConfigGui
+        KF6::GlobalAccel
+        KF6::XmlGui
         KF6::I18n
         KF6::KIOCore
         KF6::KIOGui
