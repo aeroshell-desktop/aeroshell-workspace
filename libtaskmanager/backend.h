@@ -10,6 +10,7 @@
 
 #include <QObject>
 #include <QRect>
+#include <QVector>
 
 #include <netwm.h>
 #include <qqmlregistration.h>
@@ -45,6 +46,10 @@ public:
 
     Q_ENUM(MiddleClickAction)
 
+    Q_PROPERTY(int screen READ screen WRITE setScreen NOTIFY screenChanged)
+    Q_PROPERTY(bool hasActiveTask READ hasActiveTask WRITE setHasActiveTask NOTIFY hasActiveTaskChanged)
+    Q_PROPERTY(bool showsOnlyCurrentScreen READ showsOnlyCurrentScreen WRITE setShowsOnlyCurrentScreen NOTIFY showsOnlyCurrentScreenChanged)
+
     explicit Backend(QObject *parent = nullptr);
     ~Backend() override;
 
@@ -62,16 +67,49 @@ public:
     Q_INVOKABLE static QUrl tryDecodeApplicationsUrl(const QUrl &launcherUrl);
     Q_INVOKABLE static QStringList applicationCategories(const QUrl &launcherUrl);
 
+    int screen() const;
+    void setScreen(int screen);
+
+    bool hasActiveTask() const;
+    void setHasActiveTask(bool active);
+
+    bool showsOnlyCurrentScreen() const;
+    void setShowsOnlyCurrentScreen(bool shows);
+
 Q_SIGNALS:
     void addLauncher(const QUrl &url) const;
 
     void showAllPlaces();
+
+    void screenChanged();
+    void hasActiveTaskChanged();
+    void showsOnlyCurrentScreenChanged();
+
+    void activateTaskAtIndexRequested(int index);
+    void activatePreviousTaskRequested();
+    void activateNextTaskRequested();
+    void moveActiveTaskBackwardRequested();
+    void moveActiveTaskForwardRequested();
 
 private Q_SLOTS:
     void handleRecentDocumentAction() const;
 
 private:
     QVariantList systemSettingsActions(QObject *parent) const;
+
+    static void setupShortcuts();
+    static Backend *findTargetBackend();
+    static void dispatchActivateTaskAtIndex(int index);
+    static void dispatchActivatePreviousTask();
+    static void dispatchActivateNextTask();
+    static void dispatchMoveActiveTaskBackward();
+    static void dispatchMoveActiveTaskForward();
+
+    static QVector<Backend *> s_instances;
+
+    int m_screen = -1;
+    bool m_hasActiveTask = false;
+    bool m_showsOnlyCurrentScreen = false;
 
     QActionGroup *m_actionGroup = nullptr;
     KActivities::Consumer *m_activitiesConsumer = nullptr;

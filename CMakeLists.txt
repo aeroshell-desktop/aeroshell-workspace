@@ -24,8 +24,8 @@ find_package(Qt6 REQUIRED COMPONENTS
 )
 
 find_package(KF6 REQUIRED COMPONENTS
-    Config I18n KIO Notifications
-    Service WindowSystem
+    Config GlobalAccel I18n KIO Notifications
+    Service WindowSystem XmlGui
 )
 find_package(KSysGuard CONFIG REQUIRED)
 find_package(LibNotificationManager CONFIG REQUIRED)
