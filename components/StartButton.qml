@@ -2,28 +2,24 @@ import QtQuick
 import QtQuick.Layouts
 
 import org.kde.plasma.core as PlasmaCore
+import org.kde.kirigami as Kirigami
 
 import aeroshell.components.private as Private
+import aeroshell.borealis.uxtheme as UxTheme
 
 Item {
     id: root
 
-    signal clicked()
+    signal triggered()
 
     readonly property bool hovered: hoverHandler.hovered
     readonly property bool pressed: tapHandler.pressed
+    readonly property bool floating: false
 
     property bool toggled: false
 
-    property url textureSource: ""
-    onTextureSourceChanged: repositionWindow();
-
-    property bool floating: false
-    property int floatingOffset: -3
-    property int buttonWidthOverride: 0
-    onButtonWidthOverrideChanged: repositionWindow();
-
-    property bool animate: true
+    property url imageSource: ""
+    onImageSourceChanged: repositionWindow();
 
     implicitWidth: buttonLoader.item?.buttonWidth ?? 0
     implicitHeight: buttonLoader.item?.buttonHeight ?? 0
@@ -46,7 +42,7 @@ Item {
     }
 
     HoverHandler { id: hoverHandler }
-    TapHandler { id: tapHandler; onTapped: root.clicked() }
+    TapHandler { id: tapHandler; onTapped: root.triggered() }
 
     Loader {
         id: buttonLoader
@@ -73,21 +69,6 @@ Item {
             property: "toggled"
             value: root.toggled
         }
-        Binding {
-            target: buttonLoader.item
-            property: "orbTexture"
-            value: root.textureSource
-        }
-        Binding {
-            target: buttonLoader.item
-            property: "animate"
-            value: root.animate
-        }
-        Binding {
-            target: buttonLoader.item
-            property: "orbWidth"
-            value: root.buttonWidthOverride
-        }
 
         Component {
             id: floatingButton
@@ -96,15 +77,12 @@ Item {
             PlasmaCore.Dialog {
                 id: buttonWindow
 
-                readonly property alias buttonWidth: buttonWindowItem.buttonWidth
-                readonly property alias buttonHeight: buttonWindowItem.buttonHeight
+                readonly property alias buttonWidth: buttonWindowItem.implicitWidth
+                readonly property alias buttonHeight: buttonWindowItem.implicitHeight
 
-                property alias hovered: buttonWindowItem.hovered
-                property alias pressed: buttonWindowItem.pressed
-                property alias toggled: buttonWindowItem.toggled
-                property alias orbTexture: buttonWindowItem.orbTexture
-                property alias orbWidth: buttonWindowItem.orbWidth
-                property alias animate: buttonWindowItem.animate
+                property bool hovered: false
+                property bool pressed: false
+                property bool toggled: false
 
                 function position() {
                     var pos = root.parent.mapToGlobal(root.x, root.y);
@@ -131,19 +109,31 @@ Item {
                 visible: true
 
                 mainItem: Item {
-                    width: buttonWindowItem.width < 100 ? 100 : buttonWindowItem.width
-                    height: buttonWindowItem.height < 100 ? 100 : buttonWindowItem.height
+                    width: buttonWindowItem.implicitWidth < 100 ? 100 : buttonWindowItem.implicitWidth
+                    height: buttonWindowItem.implicitHeight < 100 ? 100 : buttonWindowItem.implicitHeight
 
                     Item {
                         anchors.bottom: parent.bottom
 
-                        width: buttonWindowItem.width
+                        width: buttonWindowItem.implicitWidth
                         height: root.height
 
-                        Private.StartButtonItem {
+                        UxTheme.ImageItem {
                             id: buttonWindowItem
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.verticalCenterOffset: root.floatingOffset
+
+                            classObject: UxTheme.ClassObject {
+                                className: "Start::Button"
+                                partID: 1
+                                stateID: {
+                                    var baseId = 1;
+                                    if (buttonWindow.pressed || buttonWindow.toggled) {
+                                        baseId = 3;
+                                    } else if (buttonWindow.hovered) {
+                                        baseId = 2;
+                                    }
+                                    return baseId;
+                                }
+                            }
                         }
                     }
                 }
@@ -155,7 +145,74 @@ Item {
         Component {
             id: button
 
-            Private.StartButtonItem {  }
+            UxTheme.ImageItem {
+                id: imageItem
+
+                readonly property alias buttonWidth: imageItem.implicitWidth
+                readonly property alias buttonHeight: imageItem.implicitHeight
+
+                property bool hovered: false
+                property bool pressed: false
+                property bool toggled: false
+
+                classObject: UxTheme.ClassObject {
+                    id: cls
+
+                    className: "Start::Button"
+                    partID: 1
+                    stateID: {
+                        var baseId = 1;
+                        if (imageItem.pressed || imageItem.toggled) {
+                            baseId = 3;
+                        } else if (imageItem.hovered) {
+                            baseId = 2;
+                        }
+                        return baseId;
+                    }
+                }
+
+                RowLayout {
+                    anchors {
+                        fill: parent
+
+                        leftMargin: contentMargins.value.left
+                        rightMargin: contentMargins.value.right
+                        topMargin: contentMargins.value.top
+                        bottomMargin: contentMargins.value.bottom
+                    }
+
+                    spacing: 0
+
+                    UxTheme.BindableProperty {
+                        id: contentMargins
+
+                        className: cls.className
+                        partID: cls.partID
+                        stateID: cls.stateID
+                        name: "CONTENTMARGINS"
+                    }
+
+                    Kirigami.Icon {
+                        Layout.alignment: Qt.AlignVCenter
+
+                        implicitWidth: 25
+                        implicitHeight: 20
+
+                        roundToIconSize: false
+                        source: "start-here-kde-plasma-borealis"
+                    }
+
+                    UxTheme.Text {
+                        Layout.fillWidth: true
+
+                        className: cls.className
+                        partID: cls.partID
+                        stateID: cls.stateID
+
+                        text: "start"
+                    }
+                }
+            }
         }
     }
 
