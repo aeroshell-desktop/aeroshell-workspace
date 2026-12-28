@@ -14,7 +14,7 @@ Item {
 
     readonly property bool hovered: hoverHandler.hovered
     readonly property bool pressed: tapHandler.pressed
-    readonly property bool floating: false
+    readonly property bool floating: implicitHeight > height
 
     property bool toggled: false
 
@@ -77,12 +77,12 @@ Item {
             PlasmaCore.Dialog {
                 id: buttonWindow
 
-                readonly property alias buttonWidth: buttonWindowItem.implicitWidth
-                readonly property alias buttonHeight: buttonWindowItem.implicitHeight
+                readonly property alias buttonWidth: buttonWindowItem.buttonWidth
+                readonly property alias buttonHeight: buttonWindowItem.buttonHeight
 
-                property bool hovered: false
-                property bool pressed: false
-                property bool toggled: false
+                property alias hovered: buttonWindowItem.hovered
+                property alias pressed: buttonWindowItem.pressed
+                property alias toggled: buttonWindowItem.toggled
 
                 function position() {
                     var pos = root.parent.mapToGlobal(root.x, root.y);
@@ -101,39 +101,28 @@ Item {
                 flags: Qt.WindowTransparentForInput | Qt.WindowStaysOnTopHint
                 title: "__AEROSHELL_STARTBUTTON"
                 // Tooltip because it's the only type that can overlap everything and not be overlapped
-                // by other windows like the SevenStart/VistaStart menu one
+                // by other windows like the SevenStart/VistaStart ones
                 type: PlasmaCore.Dialog.Tooltip
                 location: PlasmaCore.Types.Floating
                 backgroundHints: PlasmaCore.Types.NoBackground
 
                 visible: true
 
+                // these items are done like this because this is the only way for positioning to work
+                // right
                 mainItem: Item {
-                    width: buttonWindowItem.implicitWidth < 100 ? 100 : buttonWindowItem.implicitWidth
-                    height: buttonWindowItem.implicitHeight < 100 ? 100 : buttonWindowItem.implicitHeight
+                    width: buttonWindowItem.width < 100 ? 100 : buttonWindowItem.width
+                    height: buttonWindowItem.height < 100 ? 100 : buttonWindowItem.height
 
                     Item {
                         anchors.bottom: parent.bottom
 
-                        width: buttonWindowItem.implicitWidth
+                        width: buttonWindowItem.width
                         height: root.height
 
-                        UxTheme.ImageItem {
+                        Private.StartButtonItem {
                             id: buttonWindowItem
-
-                            classObject: UxTheme.ClassObject {
-                                className: "Start::Button"
-                                partID: 1
-                                stateID: {
-                                    var baseId = 1;
-                                    if (buttonWindow.pressed || buttonWindow.toggled) {
-                                        baseId = 3;
-                                    } else if (buttonWindow.hovered) {
-                                        baseId = 2;
-                                    }
-                                    return baseId;
-                                }
-                            }
+                            anchors.verticalCenter: parent.verticalCenter
                         }
                     }
                 }
@@ -145,74 +134,7 @@ Item {
         Component {
             id: button
 
-            UxTheme.ImageItem {
-                id: imageItem
-
-                readonly property alias buttonWidth: imageItem.implicitWidth
-                readonly property alias buttonHeight: imageItem.implicitHeight
-
-                property bool hovered: false
-                property bool pressed: false
-                property bool toggled: false
-
-                classObject: UxTheme.ClassObject {
-                    id: cls
-
-                    className: "Start::Button"
-                    partID: 1
-                    stateID: {
-                        var baseId = 1;
-                        if (imageItem.pressed || imageItem.toggled) {
-                            baseId = 3;
-                        } else if (imageItem.hovered) {
-                            baseId = 2;
-                        }
-                        return baseId;
-                    }
-                }
-
-                RowLayout {
-                    anchors {
-                        fill: parent
-
-                        leftMargin: contentMargins.value.left
-                        rightMargin: contentMargins.value.right
-                        topMargin: contentMargins.value.top
-                        bottomMargin: contentMargins.value.bottom
-                    }
-
-                    spacing: 0
-
-                    UxTheme.BindableProperty {
-                        id: contentMargins
-
-                        className: cls.className
-                        partID: cls.partID
-                        stateID: cls.stateID
-                        name: "CONTENTMARGINS"
-                    }
-
-                    Kirigami.Icon {
-                        Layout.alignment: Qt.AlignVCenter
-
-                        implicitWidth: 25
-                        implicitHeight: 20
-
-                        roundToIconSize: false
-                        source: "start-here-kde-plasma-borealis"
-                    }
-
-                    UxTheme.Text {
-                        Layout.fillWidth: true
-
-                        className: cls.className
-                        partID: cls.partID
-                        stateID: cls.stateID
-
-                        text: "start"
-                    }
-                }
-            }
+            Private.StartButtonItem {  }
         }
     }
 

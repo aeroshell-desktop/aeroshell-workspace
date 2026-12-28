@@ -1,93 +1,92 @@
-
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Dialogs
-import QtQuick.Window
 
-import org.kde.plasma.plasmoid
-import org.kde.plasma.core as PlasmaCore
-import org.kde.plasma.components as PlasmaComponents
-import org.kde.plasma.extras as PlasmaExtras
-
-import org.kde.plasma.private.kicker as Kicker
-import org.kde.coreaddons as KCoreAddons // kuser
-import org.kde.plasma.private.shell 2.0
-
-import org.kde.kquickcontrolsaddons 2.0
-import org.kde.kwindowsystem 1.0
 import org.kde.kirigami as Kirigami
 
-Item {
-    id: floatingOrb
+import aeroshell.borealis.uxtheme as UxTheme
+
+UxTheme.ImageItem {
+    id: imageItem
+
+    readonly property bool orb: UxTheme.StyleInfo.standard >= UxTheme.Style.SS_WINVISTAB2
+
+    readonly property int buttonWidth: orb ? implicitWidth : row.x + row.implicitWidth + contentMargins.value.right
+    readonly property int buttonHeight: implicitHeight
 
     property bool hovered: false
     property bool pressed: false
     property bool toggled: false
-    property bool animate: false
-
-    property alias buttonIconSizes: buttonIconSizes
-    property alias buttonIcon: buttonIcon
-    property alias buttonIconPressed: buttonIconPressed
-    property alias buttonIconHovered: buttonIconHovered
-
-    property int buttonWidth: scaledWidth
-    property int buttonHeight: Math.round(scaledHeight / 3)
-
-    property url orbTexture
-    property int opacityDuration: animate ? 300 : 0
-
-    property real aspectRatio: buttonIconSizes.height === 0 ? 1 : (buttonIconSizes.width / buttonIconSizes.height)
-    property int orbWidth: 0
-    property int scaledWidth: orbWidth == 0 ? buttonIconSizes.width : orbWidth
-    property int scaledHeight: scaledWidth / aspectRatio
+    property string location: "Bottom"
 
     width: buttonWidth
     height: buttonHeight
 
-    clip: false
+    classObject: UxTheme.ClassObject {
+        id: cls
 
-    Image {
-        id: buttonIconSizes
-        smooth: true
-        source: orbTexture
-        opacity: 0;
-    }
+        className: {
+            switch (UxTheme.StyleInfo.standard)
+            {
+            case UxTheme.Style.SS_WINVISTAB2:
+            case UxTheme.Style.SS_WINVISTA:
+                return "Start" + imageItem.location + "::Button";
+                break;
 
-    Image {
-        id: buttonIcon
-        anchors.centerIn: parent
-        smooth: true
-        source: floatingOrb.orbTexture
-        sourceClipRect: Qt.rect(0, 0, buttonIconSizes.width, buttonIconSizes.height / 3);
-        fillMode: Image.PreserveAspectFit
-        width: floatingOrb.scaledWidth
-        height: floatingOrb.scaledHeight
-    }
-    Image {
-        id: buttonIconHovered
-        anchors.centerIn: parent
-        source: floatingOrb.orbTexture
-        smooth: true
-        opacity: floatingOrb.hovered
-        visible: opacity > 0 && !floatingOrb.pressed && !floatingOrb.toggled
-        Behavior on opacity {
-            NumberAnimation { properties: "opacity"; easing.type: Easing.Linear; duration: floatingOrb.opacityDuration  }
+            default:
+                return "Start::Button";
+                break;
+            }
         }
-        sourceClipRect: Qt.rect(0, buttonIconSizes.height / 3, buttonIconSizes.width, buttonIconSizes.height / 3);
-        fillMode: Image.PreserveAspectFit
-        width: floatingOrb.scaledWidth
-        height: floatingOrb.scaledHeight
+        partID: 1
+        stateID: {
+            var baseId = 1;
+            if (imageItem.pressed || imageItem.toggled) {
+                baseId = 3;
+            } else if (imageItem.hovered) {
+                baseId = 2;
+            }
+            return baseId;
+        }
     }
-    Image {
-        id: buttonIconPressed
-        anchors.centerIn: parent
-        visible: floatingOrb.pressed || floatingOrb.toggled
-        smooth: true
-        source: floatingOrb.orbTexture
-        sourceClipRect: Qt.rect(0, 2*buttonIconSizes.height / 3, buttonIconSizes.width, buttonIconSizes.height / 3);
-        fillMode: Image.PreserveAspectFit
-        width: floatingOrb.scaledWidth
-        height: floatingOrb.scaledHeight
+
+    RowLayout {
+        id: row
+
+        x: contentMargins.value.left
+        y: contentMargins.value.top
+
+        spacing: 0
+
+        visible: !imageItem.orb
+
+        UxTheme.BindableProperty {
+            id: contentMargins
+
+            className: cls.className
+            partID: cls.partID
+            stateID: cls.stateID
+            name: "CONTENTMARGINS"
+        }
+
+        Kirigami.Icon {
+            Layout.alignment: Qt.AlignVCenter
+
+            implicitWidth: 25
+            implicitHeight: 20
+
+            roundToIconSize: false
+            source: "start-here-kde-plasma-borealis"
+        }
+
+        UxTheme.Text {
+            Layout.fillWidth: true
+
+            className: cls.className
+            partID: cls.partID
+            stateID: cls.stateID
+
+            text: i18n("start")
+            elide: Text.ElideRight
+        }
     }
 }
